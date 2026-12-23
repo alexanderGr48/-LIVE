@@ -383,7 +383,7 @@ p {
 
     <p id="tas-cp-state">PICS ACCESS: LOCKED ON THIS DEVICE</p>
 
-    <label id="tas-cp-label" for="tas-cp-code">Access code</label>
+    <label id="tas-cp-label" for="tas-cp-code">CODE</label>
 
     <input
       id="tas-cp-code"
@@ -412,7 +412,6 @@ p {
 <script>
 "use strict";
 
-/* CONFIGURATION */
 const liveLink = "https://www.tiktok.com/@tasosanastasios/live";
 const channelLink = "https://www.tiktok.com/@tasosanastasios";
 
@@ -719,7 +718,7 @@ function closeGallery() {
     const code = String(rawCode || "").trim();
 
     if (!code) {
-      setStatus("Enter your access code first.");
+      setStatus("Enter your code first.");
       codeInput.focus();
       return;
     }
