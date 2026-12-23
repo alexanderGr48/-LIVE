@@ -74,7 +74,7 @@ p {
   border-radius: 12px;
 }
 
-/* LOCK BUTTON */
+/* EXISTING VISITOR LOCK BUTTON — PRESERVED */
 #lockButton {
   position: fixed;
   right: 18px;
@@ -170,6 +170,141 @@ p {
     grid-template-rows: repeat(3,minmax(0,1fr));
   }
 }
+
+/* TAS LIVE CONTROL PANEL */
+#tas-cp-launcher {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 100000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  color: #fff;
+  background: #000;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  font: 700 11px/1 Arial, sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+#tas-cp-launcher:hover { background: #fff; color: #000; }
+#tas-cp-dot { width: 7px; height: 7px; border-radius: 50%; background: #aaa; }
+#tas-cp-dot.is-locked { background: #ff3030; }
+#tas-cp-dot.is-unlocked { background: #20e879; }
+
+#tas-cp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0,0,0,.86);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+#tas-cp-overlay[hidden] { display: none; }
+
+#tas-cp-panel {
+  width: 100%;
+  max-width: 360px;
+  padding: 22px;
+  color: #fff;
+  background: #050505;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  text-align: left;
+  font-family: Arial, sans-serif;
+  box-shadow: 0 20px 60px rgba(0,0,0,.7);
+}
+#tas-cp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#tas-cp-title {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+#tas-cp-close {
+  width: 34px;
+  height: 34px;
+  color: #fff;
+  background: transparent;
+  border: 1px solid #666;
+  border-radius: 5px;
+  font-size: 22px;
+}
+#tas-cp-state {
+  margin: 20px 0 16px;
+  color: #fff;
+  font-size: 14px;
+}
+#tas-cp-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #ccc;
+  font-size: 12px;
+}
+#tas-cp-code {
+  width: 100%;
+  padding: 13px;
+  color: #fff;
+  background: #111;
+  border: 1px solid #777;
+  border-radius: 5px;
+  outline: none;
+  font-size: 18px;
+  letter-spacing: 3px;
+}
+#tas-cp-code:focus { border-color: #fff; }
+#tas-cp-submit {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  color: #000;
+  background: #fff;
+  border: 0;
+  border-radius: 5px;
+  font: 700 13px Arial, sans-serif;
+  letter-spacing: 1px;
+}
+#tas-cp-submit:disabled { opacity: .55; cursor: wait; }
+#tas-cp-hint, #tas-cp-status {
+  min-height: 18px;
+  margin: 10px 0 0;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.4;
+}
+#tas-cp-status { color: #fff; }
+#tas-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 88px;
+  z-index: 100002;
+  max-width: calc(100vw - 32px);
+  padding: 12px 16px;
+  color: #fff;
+  background: #171717;
+  border: 1px solid #777;
+  border-radius: 6px;
+  font: 700 13px/1.35 Arial, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+#tas-toast.tas-show { opacity: 1; transform: translate(-50%, 0); }
+
+@media(max-width:600px) {
+  #tas-cp-launcher { left: 12px; bottom: 12px; padding: 10px 12px; }
+}
 </style>
 </head>
 
@@ -194,7 +329,41 @@ p {
   <p id="galleryMessage">Loading photos...</p>
 </section>
 
+<!-- Existing visitor-ban button is unchanged -->
 <button id="lockButton" onclick="lockVisitor()" disabled>LOCK</button>
+
+<!-- New PICS control panel -->
+<button id="tas-cp-launcher" type="button" aria-haspopup="dialog" aria-controls="tas-cp-overlay">
+  <span id="tas-cp-dot" aria-hidden="true"></span>
+  <span>CONTROL PANEL</span>
+</button>
+
+<div id="tas-cp-overlay" hidden>
+  <section id="tas-cp-panel" role="dialog" aria-modal="true" aria-labelledby="tas-cp-title">
+    <div id="tas-cp-head">
+      <h2 id="tas-cp-title">PICS CONTROL</h2>
+      <button id="tas-cp-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p id="tas-cp-state">Checking PICS status...</p>
+    <label id="tas-cp-label" for="tas-cp-code">Access code</label>
+    <input
+      id="tas-cp-code"
+      type="password"
+      inputmode="text"
+      autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      maxlength="128"
+      aria-describedby="tas-cp-hint tas-cp-status"
+    >
+    <button id="tas-cp-submit" type="button">SUBMIT CODE</button>
+    <p id="tas-cp-hint">Enter your code to change the PICS lock.</p>
+    <p id="tas-cp-status" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<div id="tas-toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -211,7 +380,7 @@ const photoFolder =
 
 let banReady = false;
 
-/* TIKTOK STATUS */
+/* TIKTOK STATUS — ORIGINAL BEHAVIOUR */
 async function checkStatus() {
   const status = document.getElementById("status");
   const message = document.getElementById("message");
@@ -256,7 +425,7 @@ async function checkStatus() {
   }
 }
 
-/* LOCK SYSTEM */
+/* EXISTING VISITOR BAN SYSTEM — PRESERVED */
 async function checkBan() {
   const lockButton = document.getElementById("lockButton");
 
@@ -302,8 +471,69 @@ async function lockVisitor() {
   }
 }
 
-/* GALLERY */
+/* PICS GLOBAL LOCK + GALLERY */
+const PICS_LOCK_API = "/api/pics-lock";
+
+function showPicsToast(message) {
+  const toast = document.getElementById("tas-toast");
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("tas-show");
+  clearTimeout(showPicsToast.timer);
+  showPicsToast.timer = setTimeout(() => {
+    toast.classList.remove("tas-show");
+  }, 3200);
+}
+
+let allowGalleryOpen = false;
+let galleryCheckInProgress = false;
+
+async function getPicsLockState() {
+  const response = await fetch(PICS_LOCK_API, {
+    method: "GET",
+    headers: { "accept": "application/json" },
+    cache: "no-store"
+  });
+
+  if (!response.ok) throw new Error("Could not verify PICS state");
+
+  const data = await response.json();
+  if (!data || typeof data.locked !== "boolean") {
+    throw new Error("Invalid PICS state response");
+  }
+
+  return data.locked;
+}
+
 async function openGallery() {
+  /* Every gallery opening must first be authorised by a fresh API read. */
+  if (!allowGalleryOpen) {
+    if (galleryCheckInProgress) return;
+    galleryCheckInProgress = true;
+
+    try {
+      const locked = await getPicsLockState();
+
+      if (locked) {
+        showPicsToast("PICS is locked.");
+        return;
+      }
+
+      allowGalleryOpen = true;
+      try {
+        await openGallery();
+      } finally {
+        allowGalleryOpen = false;
+      }
+    } catch {
+      showPicsToast("Unable to verify PICS lock status. Try again.");
+    } finally {
+      galleryCheckInProgress = false;
+    }
+    return;
+  }
+
+  /* Original gallery display and photo-loading behaviour */
   document.getElementById("home").style.display = "none";
   document.getElementById("gallery").style.display = "block";
 
@@ -354,7 +584,209 @@ function closeGallery() {
   document.getElementById("home").style.display = "flex";
 }
 
-/* INITIALISE */
+/* CONTROL PANEL */
+(function initPicsControlPanel() {
+  const launcher = document.getElementById("tas-cp-launcher");
+  const overlay = document.getElementById("tas-cp-overlay");
+  const closeButton = document.getElementById("tas-cp-close");
+  const submitButton = document.getElementById("tas-cp-submit");
+  const codeInput = document.getElementById("tas-cp-code");
+  const stateText = document.getElementById("tas-cp-state");
+  const hintText = document.getElementById("tas-cp-hint");
+  const statusText = document.getElementById("tas-cp-status");
+  const dot = document.getElementById("tas-cp-dot");
+  const toast = document.getElementById("tas-toast");
+
+  /* The access code stays in Cloudflare; never put it in this file. */
+  const REQUEST_TIMEOUT_MS = 8000;
+
+  let currentLockedState = null;
+  let submitBusy = false;
+  let lastSubmittedCode = "";
+  let toastTimer = null;
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("tas-show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("tas-show");
+    }, 3200);
+  }
+
+  function setStatus(message) {
+    statusText.textContent = message || "";
+  }
+
+  function renderState(locked) {
+    currentLockedState = locked;
+    stateText.textContent = "PICS STATUS: " + (locked ? "LOCKED" : "UNLOCKED");
+    stateText.style.color = locked ? "#ff4545" : "#20e879";
+    dot.classList.toggle("is-locked", locked);
+    dot.classList.toggle("is-unlocked", !locked);
+    hintText.textContent = locked
+      ? "Enter your code to unlock PICS."
+      : "Enter your code to lock PICS.";
+  }
+
+  async function fetchWithTimeout(url, options) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      return await fetch(url, {
+        ...options,
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function refreshState() {
+    try {
+      const locked = await getPicsLockState();
+      renderState(locked);
+      return locked;
+    } catch {
+      currentLockedState = null;
+      stateText.textContent = "PICS STATUS: UNAVAILABLE";
+      stateText.style.color = "#ffb347";
+      dot.classList.remove("is-locked", "is-unlocked");
+      return null;
+    }
+  }
+
+  function openPanel() {
+    overlay.hidden = false;
+    codeInput.value = "";
+    lastSubmittedCode = "";
+    setStatus("");
+    refreshState();
+    setTimeout(() => codeInput.focus(), 50);
+  }
+
+  function closePanel() {
+    overlay.hidden = true;
+    codeInput.value = "";
+    lastSubmittedCode = "";
+    setStatus("");
+  }
+
+  async function submitCode(rawCode) {
+    if (submitBusy) return;
+
+    const code = String(rawCode || "").trim();
+    if (!code) {
+      setStatus("Enter your access code first.");
+      codeInput.focus();
+      return;
+    }
+    if (code === lastSubmittedCode) return;
+
+    lastSubmittedCode = code;
+    submitBusy = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "CHECKING...";
+    setStatus("Verifying...");
+
+    try {
+      const freshLockedState = await getPicsLockState();
+      renderState(freshLockedState);
+
+      const action = freshLockedState ? "unlock" : "lock";
+
+      const response = await fetchWithTimeout(PICS_LOCK_API, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "accept": "application/json"
+        },
+        cache: "no-store",
+        body: JSON.stringify({ code, action })
+      });
+
+      let result = {};
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("Unexpected server response.");
+      }
+
+      if (response.status === 401) {
+        setStatus(result.error || "Incorrect code. Try again.");
+        codeInput.select();
+        lastSubmittedCode = "";
+        return;
+      }
+
+      if (response.status === 429) {
+        setStatus(result.error || "Too many attempts. Try again shortly.");
+        codeInput.select();
+        lastSubmittedCode = "";
+        return;
+      }
+
+      if (!response.ok || result.ok !== true ||
+          typeof result.locked !== "boolean") {
+        throw new Error(result.error || "Could not change PICS lock.");
+      }
+
+      renderState(result.locked);
+      showToast(result.message ||
+        (result.locked ? "PICS Successfully Locked!" : "PICS Successfully Unlocked!"));
+      closePanel();
+
+    } catch (error) {
+      setStatus(error.name === "AbortError"
+        ? "Request timed out. Try again."
+        : (error.message || "Unable to contact the server. Try again."));
+      lastSubmittedCode = "";
+    } finally {
+      submitBusy = false;
+      submitButton.disabled = false;
+      submitButton.textContent = "SUBMIT CODE";
+    }
+  }
+
+  launcher.addEventListener("click", openPanel);
+  closeButton.addEventListener("click", closePanel);
+  submitButton.addEventListener("click", () => submitCode(codeInput.value));
+  codeInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") submitCode(codeInput.value);
+  });
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closePanel();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !overlay.hidden) closePanel();
+  });
+
+  codeInput.addEventListener("input", () => {
+    lastSubmittedCode = "";
+    setStatus("");
+  });
+
+  refreshState();
+  setInterval(() => {
+    if (!overlay.hidden) refreshState();
+    else {
+      getPicsLockState().then(renderState).catch(() => {
+        currentLockedState = null;
+        dot.classList.remove("is-locked", "is-unlocked");
+      });
+    }
+  }, 60000);
+
+  window.TASPicsLock = {
+    refresh: refreshState,
+    open: openPanel
+  };
+})();
+
+/* INITIALISE — ORIGINAL TIMERS PRESERVED */
 checkStatus();
 checkBan();
 
