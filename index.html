@@ -256,15 +256,15 @@ p {
   font-size: 22px;
 }
 
-#tas-cp-state {
-  margin: 20px 0 16px;
-  color: #fff;
-  font-size: 14px;
+/* HIDE THE TWO PICS ACCESS MESSAGES */
+#tas-cp-state,
+#tas-cp-hint {
+  display: none !important;
 }
 
 #tas-cp-label {
   display: block;
-  margin-bottom: 7px;
+  margin: 20px 0 7px;
   color: #ccc;
   font-size: 12px;
 }
@@ -300,15 +300,13 @@ p {
   cursor: wait;
 }
 
-#tas-cp-hint, #tas-cp-status {
+#tas-cp-status {
   min-height: 18px;
   margin: 10px 0 0;
-  color: #aaa;
+  color: #fff;
   font-size: 12px;
   line-height: 1.4;
 }
-
-#tas-cp-status { color: #fff; }
 
 #tas-toast {
   position: fixed;
@@ -396,7 +394,7 @@ p {
       autocorrect="off"
       spellcheck="false"
       maxlength="128"
-      aria-describedby="tas-cp-hint tas-cp-status"
+      aria-describedby="tas-cp-status"
     >
 
     <button id="tas-cp-submit" type="button">SUBMIT CODE</button>
@@ -476,7 +474,7 @@ function showPicsToast(message) {
   }, 3200);
 }
 
-/* TIKTOK STATUS — ORIGINAL BEHAVIOUR */
+/* TIKTOK STATUS */
 async function checkStatus() {
   const status = document.getElementById("status");
   const message = document.getElementById("message");
@@ -579,11 +577,6 @@ async function openGallery() {
     galleryCheckInProgress = true;
 
     try {
-      /*
-       * Consume the saved unlock before opening.
-       * Refreshing the page does not consume it.
-       * Clicking PICS consumes it on this browser only.
-       */
       if (!consumePicsDeviceUnlock()) {
         showPicsToast(
           "PICS is locked on this device. Enter your code in CONTROL CENTER."
@@ -608,7 +601,6 @@ async function openGallery() {
     return;
   }
 
-  /* ORIGINAL GALLERY DISPLAY AND PHOTO-LOADING BEHAVIOUR */
   document.getElementById("home").style.display = "none";
   document.getElementById("gallery").style.display = "block";
 
@@ -666,8 +658,6 @@ function closeGallery() {
   const closeButton = document.getElementById("tas-cp-close");
   const submitButton = document.getElementById("tas-cp-submit");
   const codeInput = document.getElementById("tas-cp-code");
-  const stateText = document.getElementById("tas-cp-state");
-  const hintText = document.getElementById("tas-cp-hint");
   const statusText = document.getElementById("tas-cp-status");
   const dot = document.getElementById("tas-cp-dot");
 
@@ -681,18 +671,8 @@ function closeGallery() {
   }
 
   function renderDeviceState(unlocked) {
-    stateText.textContent = unlocked
-      ? "PICS ACCESS: UNLOCKED ON THIS DEVICE"
-      : "PICS ACCESS: LOCKED ON THIS DEVICE";
-
-    stateText.style.color = unlocked ? "#20e879" : "#ff4545";
-
     dot.classList.toggle("is-locked", !unlocked);
     dot.classList.toggle("is-unlocked", unlocked);
-
-    hintText.textContent = unlocked
-      ? "One PICS opening is available on this device."
-      : "Enter your code to unlock PICS once on this device.";
   }
 
   function refreshPicsDeviceState() {
@@ -774,7 +754,7 @@ function closeGallery() {
         throw new Error("Unexpected server response.");
       }
 
-      if (response.status === 401) {
+      if (response.status === 401 || response.status === 403) {
         setStatus(result.error || "Incorrect code. Try again.");
         codeInput.select();
         lastSubmittedCode = "";
@@ -860,7 +840,7 @@ function closeGallery() {
   refreshPicsDeviceState();
 })();
 
-/* Keep the visible state current when returning to the page. */
+/* KEEP DEVICE STATE CURRENT */
 function refreshPicsDeviceState() {
   if (window.TASControlCenter) {
     window.TASControlCenter.refresh();
@@ -869,7 +849,7 @@ function refreshPicsDeviceState() {
 
 window.addEventListener("pageshow", refreshPicsDeviceState);
 
-/* INITIALISE — ORIGINAL TIMERS PRESERVED */
+/* INITIALISE */
 checkStatus();
 checkBan();
 
