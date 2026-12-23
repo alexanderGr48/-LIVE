@@ -1,25 +1,43 @@
-const LOCK_KEY = "pics:lock:state";
+
+/**
+ * TAS LIVE — PICS DEVICE ACCESS VERIFICATION
+ *
+ * POST /api/pics-lock
+ * Body: { "code": "...", "action": "verify" }
+ *
+ * A correct code verifies access but DOES NOT change a global lock.
+ * The one-use unlock is stored locally by the browser in index.html.
+ *
+ * Uses the existing TAS_BANS KV binding only for failed-attempt
+ * tracking. All keys used here have the "pics:" prefix.
+ *
+ * functions/api/ban.js is not modified or called.
+ */
+
 const RATE_PREFIX = "pics:rl:";
 const MAX_FAILS = 5;
 const WINDOW_SECONDS = 60;
 const MAX_CODE_LENGTH = 128;
 
-const HEADERS = {
+const BASE_HEADERS = {
   "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store",
-  "x-content-type-options": "nosniff"
+  "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
 };
 
-function json(data, status = 200, extra = {}) {
-  return new Response(JSON.stringify(data), {
+function json(body, status = 200, extra = {}) {
+  return new Response(JSON.stringify(body), {
     status,
-    headers: { ...HEADERS, ...extra }
+    headers: { ...BASE_HEADERS, ...extra },
   });
 }
 
 function timingSafeEqual(a, b) {
-  const x = new TextEncoder().encode(a);
-  const y = new TextEncoder().encode(b);
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+
   let diff = x.length ^ y.length;
   const len = Math.max(x.length, y.length);
 
@@ -31,37 +49,71 @@ function timingSafeEqual(a, b) {
 }
 
 function clientIp(request) {
-  return request.headers.get("cf-connecting-ip") ||
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    "unknown";
+  const cf = request.headers.get("cf-connecting-ip");
+  if (cf) return cf;
+
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0].trim();
+
+  return "unknown";
 }
 
-async function handleGet(env) {
+/* Best-effort KV rate limiting. KV counters are not atomic. */
+async function checkRateLimit(env, ip) {
+  const raw = await env.TAS_BANS.get(RATE_PREFIX + ip);
+  const parsed = Number.parseInt(raw ?? "0", 10);
+  const fails = Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+
+  return {
+    allowed: fails < MAX_FAILS,
+    fails,
+  };
+}
+
+async function recordFailure(env, ip, currentFails) {
+  const next = currentFails + 1;
+
+  await env.TAS_BANS.put(
+    RATE_PREFIX + ip,
+    String(next),
+    { expirationTtl: WINDOW_SECONDS }
+  );
+
+  return next;
+}
+
+async function clearFailures(env, ip) {
+  await env.TAS_BANS.delete(RATE_PREFIX + ip);
+}
+
+async function handlePost(request, env) {
   if (!env.TAS_BANS) {
     return json({ error: "Server not configured" }, 500);
   }
 
-  const value = await env.TAS_BANS.get(LOCK_KEY);
-  return json({ locked: value === "locked" });
-}
+  const secret = env.PICS_TOGGLE_CODE;
 
-async function handlePost(request, env) {
-  if (!env.TAS_BANS || typeof env.PICS_TOGGLE_CODE !== "string" ||
-      !env.PICS_TOGGLE_CODE) {
+  if (typeof secret !== "string" || secret.length === 0) {
     return json({ error: "Server not configured" }, 500);
   }
 
-  const rateKey = RATE_PREFIX + clientIp(request);
-  const rawCount = await env.TAS_BANS.get(rateKey);
-  const count = Math.max(0, Number.parseInt(rawCount || "0", 10) || 0);
+  const ip = clientIp(request);
+  const { allowed, fails } = await checkRateLimit(env, ip);
 
-  if (count >= MAX_FAILS) {
-    return json({ error: "Too many attempts. Try again shortly." }, 429, {
-      "retry-after": String(WINDOW_SECONDS)
-    });
+  if (!allowed) {
+    return json(
+      {
+        error: "Too many incorrect attempts. Try again shortly.",
+        limit: MAX_FAILS,
+        windowSeconds: WINDOW_SECONDS,
+      },
+      429,
+      { "retry-after": String(WINDOW_SECONDS) }
+    );
   }
 
   let body;
+
   try {
     body = await request.json();
   } catch {
@@ -74,53 +126,55 @@ async function handlePost(request, env) {
 
   const { code, action } = body;
 
-  if (typeof code !== "string" || !code.length ||
-      code.length > MAX_CODE_LENGTH) {
+  if (
+    typeof code !== "string" ||
+    code.length === 0 ||
+    code.length > MAX_CODE_LENGTH
+  ) {
     return json({ error: "Invalid code format" }, 400);
   }
 
-  if (action !== "lock" && action !== "unlock") {
+  if (action !== "verify") {
     return json({ error: "Invalid action" }, 400);
   }
 
-  if (!timingSafeEqual(code, env.PICS_TOGGLE_CODE)) {
-    await env.TAS_BANS.put(rateKey, String(count + 1), {
-      expirationTtl: WINDOW_SECONDS
-    });
+  if (!timingSafeEqual(code, secret)) {
+    const next = await recordFailure(env, ip, fails);
 
-    return json({
-      error: "Incorrect code",
-      attemptsRemaining: Math.max(0, MAX_FAILS - count - 1)
-    }, 401);
+    return json(
+      {
+        error: "Incorrect code",
+        attemptsRemaining: Math.max(0, MAX_FAILS - next),
+        limit: MAX_FAILS,
+      },
+      401
+    );
   }
 
-  await env.TAS_BANS.delete(rateKey);
+  await clearFailures(env, ip);
 
-  const locked = action === "lock";
-
-  await env.TAS_BANS.put(LOCK_KEY, locked ? "locked" : "unlocked");
-
+  /*
+   * Verification only.
+   * No global PICS state is changed here.
+   */
   return json({
     ok: true,
-    locked,
-    message: locked
-      ? "PICS Successfully Locked!"
-      : "PICS Successfully Unlocked!"
+    verified: true,
+    message: "Code verified successfully.",
   });
 }
 
-export async function onRequest({ request, env }) {
+export async function onRequest(context) {
+  const { request, env } = context;
   const method = request.method.toUpperCase();
-
-  if (method === "GET" || method === "HEAD") {
-    return handleGet(env);
-  }
 
   if (method === "POST") {
     return handlePost(request, env);
   }
 
-  return json({ error: "Method not allowed" }, 405, {
-    allow: "GET, POST"
-  });
+  return json(
+    { error: "Method not allowed" },
+    405,
+    { allow: "POST" }
+  );
 }
