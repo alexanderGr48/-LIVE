@@ -855,5 +855,143 @@ checkBan();
 setInterval(checkStatus, 5000);
 </script>
 
+<style>
+#ips-launch {
+  position: fixed;
+  right: 18px;
+  bottom: 105px;
+  z-index: 9998;
+  background: #222;
+  color: white;
+  border: 1px solid #777;
+  border-radius: 8px;
+  padding: 11px 18px;
+  cursor: pointer;
+  font-weight: bold;
+}
+#ips-panel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,.92);
+  color: white;
+  padding: 24px;
+  overflow-y: auto;
+  font-family: Arial, sans-serif;
+}
+#ips-panel.ips-open {
+  display: block;
+}
+#ips-panel input, #ips-panel button {
+  padding: 10px;
+  margin: 5px;
+  border-radius: 6px;
+}
+#ips-panel button {
+  cursor: pointer;
+}
+.ips-stat {
+  background: #222;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 10px 0;
+}
+#ips-close {
+  float: right;
+}
+</style>
+
+<button id="ips-launch" type="button">IPS</button>
+
+<div id="ips-panel">
+  <button id="ips-close" type="button">CLOSE</button>
+  <h2>TAS LIVE — IPS ANALYTICS</h2>
+  <p>Enter your dashboard code.</p>
+  <input id="ips-code" type="password" placeholder="IPS code">
+  <button id="ips-load" type="button">OPEN DASHBOARD</button>
+  <p id="ips-message" role="status"></p>
+  <div id="ips-results" hidden>
+    <div class="ips-stat">
+      <h3>Page views</h3>
+      <p id="ips-views">—</p>
+    </div>
+    <div class="ips-stat">
+      <h3>Visits</h3>
+      <p id="ips-visits">—</p>
+    </div>
+    <div class="ips-stat">
+      <h3>Visits by country</h3>
+      <ul id="ips-countries"></ul>
+    </div>
+    <p id="ips-period"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const panel = document.getElementById("ips-panel");
+  const launch = document.getElementById("ips-launch");
+  const close = document.getElementById("ips-close");
+  const load = document.getElementById("ips-load");
+  const code = document.getElementById("ips-code");
+  const message = document.getElementById("ips-message");
+  const results = document.getElementById("ips-results");
+
+  launch.addEventListener("click", () => {
+    panel.classList.add("ips-open");
+    code.focus();
+  });
+
+  close.addEventListener("click", () => {
+    panel.classList.remove("ips-open");
+    code.value = "";
+    results.hidden = true;
+    message.textContent = "";
+  });
+
+  load.addEventListener("click", async () => {
+    message.textContent = "Loading analytics...";
+    results.hidden = true;
+
+    try {
+      const response = await fetch("/api/ips-analytics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.value })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.countries) {
+        throw new Error(data.error || "Could not load analytics.");
+      }
+
+      document.getElementById("ips-views").textContent = data.pageViews;
+      document.getElementById("ips-visits").textContent = data.visits;
+      document.getElementById("ips-period").textContent = data.period;
+
+      const list = document.getElementById("ips-countries");
+      list.replaceChildren();
+
+      data.countries.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item.country + ": " + item.count;
+        list.appendChild(li);
+      });
+
+      results.hidden = false;
+      message.textContent = "Analytics loaded.";
+      code.value = "";
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+})();
+</script>
+
+
 </body>
+
 </html>
