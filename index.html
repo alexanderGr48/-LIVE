@@ -74,7 +74,7 @@ p {
   border-radius: 12px;
 }
 
-/* EXISTING VISITOR LOCK BUTTON — PRESERVED */
+/* EXISTING VISITOR LOCK BUTTON */
 #lockButton {
   position: fixed;
   right: 18px;
@@ -144,33 +144,6 @@ p {
   pointer-events: none;
 }
 
-@media(max-width:600px) {
-  #home { padding: 20px 14px 100px; }
-
-  #picsButton {
-    padding: 11px 30px;
-    font-size: 21px;
-  }
-
-  h1 { letter-spacing: 4px; }
-  #status { margin: 16px 0; }
-  #watchButton { padding: 20px 25px; }
-
-  #lockButton {
-    width: 68px;
-    height: 68px;
-    right: 14px;
-    bottom: 14px;
-  }
-}
-
-@media(max-width:600px) and (orientation:portrait) {
-  #photoGrid {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(3,minmax(0,1fr));
-  }
-}
-
 /* CONTROL CENTER */
 #tas-cp-launcher {
   position: fixed;
@@ -222,7 +195,10 @@ p {
 
 #tas-cp-panel {
   width: 100%;
-  max-width: 360px;
+  max-width: 420px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
   padding: 22px;
   color: #fff;
   background: #050505;
@@ -254,12 +230,6 @@ p {
   border: 1px solid #666;
   border-radius: 5px;
   font-size: 22px;
-}
-
-/* HIDE THE TWO PICS ACCESS MESSAGES */
-#tas-cp-state,
-#tas-cp-hint {
-  display: none !important;
 }
 
 #tas-cp-label {
@@ -308,6 +278,49 @@ p {
   line-height: 1.4;
 }
 
+#ips-results {
+  margin-top: 20px;
+  border-top: 1px solid #444;
+  padding-top: 14px;
+}
+
+#ips-results[hidden] { display: none; }
+
+.ips-stat {
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 13px;
+  margin: 10px 0;
+}
+
+.ips-stat h3 {
+  margin: 0 0 8px;
+  color: #aaa;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.ips-stat p {
+  margin: 0;
+  color: white;
+  font-size: 25px;
+  font-weight: bold;
+}
+
+#ips-countries {
+  padding-left: 20px;
+  color: white;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+#ips-period {
+  color: #aaa;
+  font-size: 11px;
+}
+
 #tas-toast {
   position: fixed;
   left: 50%;
@@ -332,10 +345,35 @@ p {
 }
 
 @media(max-width:600px) {
+  #home { padding: 20px 14px 100px; }
+
+  #picsButton {
+    padding: 11px 30px;
+    font-size: 21px;
+  }
+
+  h1 { letter-spacing: 4px; }
+  #status { margin: 16px 0; }
+  #watchButton { padding: 20px 25px; }
+
+  #lockButton {
+    width: 68px;
+    height: 68px;
+    right: 14px;
+    bottom: 14px;
+  }
+
   #tas-cp-launcher {
     left: 12px;
     bottom: 12px;
     padding: 10px 12px;
+  }
+}
+
+@media(max-width:600px) and (orientation:portrait) {
+  #photoGrid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3,minmax(0,1fr));
   }
 }
 </style>
@@ -362,7 +400,7 @@ p {
   <p id="galleryMessage">Loading photos...</p>
 </section>
 
-<!-- EXISTING VISITOR-BAN BUTTON — UNCHANGED -->
+<!-- EXISTING VISITOR-BAN BUTTON -->
 <button id="lockButton" onclick="lockVisitor()" disabled>LOCK</button>
 
 <!-- CONTROL CENTER -->
@@ -381,8 +419,6 @@ p {
       <button id="tas-cp-close" type="button" aria-label="Close">×</button>
     </div>
 
-    <p id="tas-cp-state">PICS ACCESS: LOCKED ON THIS DEVICE</p>
-
     <label id="tas-cp-label" for="tas-cp-code">CODE</label>
 
     <input
@@ -399,11 +435,27 @@ p {
 
     <button id="tas-cp-submit" type="button">SUBMIT CODE</button>
 
-    <p id="tas-cp-hint">
-      Enter your code to unlock PICS once on this device.
-    </p>
-
     <p id="tas-cp-status" role="status" aria-live="polite"></p>
+
+    <section id="ips-results" hidden>
+      <div class="ips-stat">
+        <h3>Page views</h3>
+        <p id="ips-views">—</p>
+      </div>
+
+      <div class="ips-stat">
+        <h3>Visits</h3>
+        <p id="ips-visits">—</p>
+      </div>
+
+      <div class="ips-stat">
+        <h3>Visits by country</h3>
+        <ul id="ips-countries"></ul>
+      </div>
+
+      <p id="ips-period"></p>
+    </section>
+
   </section>
 </div>
 
@@ -412,8 +464,11 @@ p {
 <script>
 "use strict";
 
-const liveLink = "https://www.tiktok.com/@tasosanastasios/live";
-const channelLink = "https://www.tiktok.com/@tasosanastasios";
+const liveLink =
+  "https://www.tiktok.com/@tasosanastasios/live";
+
+const channelLink =
+  "https://www.tiktok.com/@tasosanastasios";
 
 const youtubeDestination =
   "https://youtube.com/shorts/Yt_F2odTgPA?si=d0U5hcmywHO6cpaO";
@@ -459,6 +514,7 @@ function consumePicsDeviceUnlock() {
 }
 
 /* TOAST */
+
 function showPicsToast(message) {
   const toast = document.getElementById("tas-toast");
   if (!toast) return;
@@ -474,6 +530,7 @@ function showPicsToast(message) {
 }
 
 /* TIKTOK STATUS */
+
 async function checkStatus() {
   const status = document.getElementById("status");
   const message = document.getElementById("message");
@@ -519,6 +576,7 @@ async function checkStatus() {
 }
 
 /* EXISTING VISITOR BAN SYSTEM — PRESERVED */
+
 async function checkBan() {
   const lockButton = document.getElementById("lockButton");
 
@@ -577,15 +635,12 @@ async function openGallery() {
 
     try {
       if (!consumePicsDeviceUnlock()) {
-        showPicsToast(
-          "PICS is locked on this device. Enter your code in CONTROL CENTER."
-        );
+        showPicsToast("PICS is locked on this device.");
         refreshPicsDeviceState();
         return;
       }
 
       refreshPicsDeviceState();
-
       allowGalleryOpen = true;
 
       try {
@@ -651,6 +706,7 @@ function closeGallery() {
 }
 
 /* CONTROL CENTER */
+
 (function initControlCenter() {
   const launcher = document.getElementById("tas-cp-launcher");
   const overlay = document.getElementById("tas-cp-overlay");
@@ -659,11 +715,11 @@ function closeGallery() {
   const codeInput = document.getElementById("tas-cp-code");
   const statusText = document.getElementById("tas-cp-status");
   const dot = document.getElementById("tas-cp-dot");
+  const ipsResults = document.getElementById("ips-results");
 
-  const REQUEST_TIMEOUT_MS = 8000;
+  const REQUEST_TIMEOUT_MS = 10000;
 
   let submitBusy = false;
-  let lastSubmittedCode = "";
 
   function setStatus(message) {
     statusText.textContent = message || "";
@@ -698,7 +754,7 @@ function closeGallery() {
   function openPanel() {
     overlay.hidden = false;
     codeInput.value = "";
-    lastSubmittedCode = "";
+    ipsResults.hidden = true;
     setStatus("");
     refreshPicsDeviceState();
 
@@ -708,8 +764,35 @@ function closeGallery() {
   function closePanel() {
     overlay.hidden = true;
     codeInput.value = "";
-    lastSubmittedCode = "";
+    ipsResults.hidden = true;
     setStatus("");
+  }
+
+  function renderAnalytics(data) {
+    document.getElementById("ips-views").textContent =
+      String(data.pageViews ?? 0);
+
+    document.getElementById("ips-visits").textContent =
+      String(data.visits ?? 0);
+
+    document.getElementById("ips-period").textContent =
+      data.period || "";
+
+    const list = document.getElementById("ips-countries");
+    list.replaceChildren();
+
+    data.countries.forEach(item => {
+      const li = document.createElement("li");
+
+      li.textContent =
+        String(item.country || "Unknown") +
+        ": " +
+        String(item.count ?? 0);
+
+      list.appendChild(li);
+    });
+
+    ipsResults.hidden = false;
   }
 
   async function submitCode(rawCode) {
@@ -718,84 +801,94 @@ function closeGallery() {
     const code = String(rawCode || "").trim();
 
     if (!code) {
-      setStatus("Enter your code first.");
+      setStatus("Enter your code.");
       codeInput.focus();
       return;
     }
 
-    if (code === lastSubmittedCode) return;
-
-    lastSubmittedCode = code;
     submitBusy = true;
     submitButton.disabled = true;
     submitButton.textContent = "CHECKING...";
-    setStatus("Verifying code...");
+    ipsResults.hidden = true;
+    setStatus("Checking...");
 
     try {
-      const response = await fetchWithTimeout(PICS_LOCK_API, {
+      /* CHECK THE FIRST SERVER */
+
+      let picsVerified = false;
+
+      try {
+        const picsResponse = await fetchWithTimeout(PICS_LOCK_API, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json"
+          },
+          cache: "no-store",
+          body: JSON.stringify({
+            code: code,
+            action: "verify"
+          })
+        });
+
+        const picsData = await picsResponse.json();
+
+        picsVerified =
+          picsResponse.ok &&
+          picsData.ok === true &&
+          picsData.verified === true;
+
+      } catch {
+        picsVerified = false;
+      }
+
+      if (picsVerified) {
+        if (!grantPicsDeviceUnlock()) {
+          setStatus("Unable to complete request.");
+          return;
+        }
+
+        refreshPicsDeviceState();
+        showPicsToast("Code accepted.");
+        closePanel();
+        return;
+      }
+
+      /* CHECK THE SECOND SERVER */
+
+      const ipsResponse = await fetchWithTimeout("/api/ips-analytics", {
         method: "POST",
         headers: {
           "content-type": "application/json",
           "accept": "application/json"
         },
         cache: "no-store",
-        body: JSON.stringify({
-          code: code,
-          action: "verify"
-        })
+        body: JSON.stringify({ code: code })
       });
 
-      let result = {};
+      let ipsData = {};
 
       try {
-        result = await response.json();
+        ipsData = await ipsResponse.json();
       } catch {
-        throw new Error("Unexpected server response.");
-      }
-
-      if (response.status === 401 || response.status === 403) {
-        setStatus(result.error || "Incorrect code. Try again.");
-        codeInput.select();
-        lastSubmittedCode = "";
-        return;
-      }
-
-      if (response.status === 429) {
-        setStatus(result.error || "Too many attempts. Try again shortly.");
-        codeInput.select();
-        lastSubmittedCode = "";
-        return;
+        ipsData = {};
       }
 
       if (
-        !response.ok ||
-        result.ok !== true ||
-        result.verified !== true
+        ipsResponse.ok &&
+        ipsData.ok !== false &&
+        Array.isArray(ipsData.countries)
       ) {
-        throw new Error(result.error || "Could not verify the code.");
+        renderAnalytics(ipsData);
+        setStatus("");
+        codeInput.value = "";
+      } else {
+        setStatus("Code not accepted.");
+        codeInput.select();
       }
 
-      if (!grantPicsDeviceUnlock()) {
-        throw new Error(
-          "Could not save this device's unlock. Check browser storage."
-        );
-      }
-
-      refreshPicsDeviceState();
-
-      showPicsToast("PICS unlocked on this device. One opening available.");
-
-      closePanel();
-
-    } catch (error) {
-      setStatus(
-        error.name === "AbortError"
-          ? "Request timed out. Try again."
-          : (error.message || "Unable to contact the server. Try again.")
-      );
-
-      lastSubmittedCode = "";
-
+    } catch {
+      setStatus("Unable to verify. Try again.");
     } finally {
       submitBusy = false;
       submitButton.disabled = false;
@@ -827,8 +920,8 @@ function closeGallery() {
   });
 
   codeInput.addEventListener("input", () => {
-    lastSubmittedCode = "";
     setStatus("");
+    ipsResults.hidden = true;
   });
 
   window.TASControlCenter = {
@@ -840,6 +933,7 @@ function closeGallery() {
 })();
 
 /* KEEP DEVICE STATE CURRENT */
+
 function refreshPicsDeviceState() {
   if (window.TASControlCenter) {
     window.TASControlCenter.refresh();
@@ -849,149 +943,12 @@ function refreshPicsDeviceState() {
 window.addEventListener("pageshow", refreshPicsDeviceState);
 
 /* INITIALISE */
+
 checkStatus();
 checkBan();
 
 setInterval(checkStatus, 5000);
 </script>
 
-<style>
-#ips-launch {
-  position: fixed;
-  right: 18px;
-  bottom: 105px;
-  z-index: 9998;
-  background: #222;
-  color: white;
-  border: 1px solid #777;
-  border-radius: 8px;
-  padding: 11px 18px;
-  cursor: pointer;
-  font-weight: bold;
-}
-#ips-panel {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(0,0,0,.92);
-  color: white;
-  padding: 24px;
-  overflow-y: auto;
-  font-family: Arial, sans-serif;
-}
-#ips-panel.ips-open {
-  display: block;
-}
-#ips-panel input, #ips-panel button {
-  padding: 10px;
-  margin: 5px;
-  border-radius: 6px;
-}
-#ips-panel button {
-  cursor: pointer;
-}
-.ips-stat {
-  background: #222;
-  border: 1px solid #555;
-  border-radius: 8px;
-  padding: 14px;
-  margin: 10px 0;
-}
-#ips-close {
-  float: right;
-}
-</style>
-
-<button id="ips-launch" type="button">IPS</button>
-
-<div id="ips-panel">
-  <button id="ips-close" type="button">CLOSE</button>
-  <h2>TAS LIVE — IPS ANALYTICS</h2>
-  <p>Enter your dashboard code.</p>
-  <input id="ips-code" type="password" placeholder="IPS code">
-  <button id="ips-load" type="button">OPEN DASHBOARD</button>
-  <p id="ips-message" role="status"></p>
-  <div id="ips-results" hidden>
-    <div class="ips-stat">
-      <h3>Page views</h3>
-      <p id="ips-views">—</p>
-    </div>
-    <div class="ips-stat">
-      <h3>Visits</h3>
-      <p id="ips-visits">—</p>
-    </div>
-    <div class="ips-stat">
-      <h3>Visits by country</h3>
-      <ul id="ips-countries"></ul>
-    </div>
-    <p id="ips-period"></p>
-  </div>
-</div>
-
-<script>
-(() => {
-  const panel = document.getElementById("ips-panel");
-  const launch = document.getElementById("ips-launch");
-  const close = document.getElementById("ips-close");
-  const load = document.getElementById("ips-load");
-  const code = document.getElementById("ips-code");
-  const message = document.getElementById("ips-message");
-  const results = document.getElementById("ips-results");
-
-  launch.addEventListener("click", () => {
-    panel.classList.add("ips-open");
-    code.focus();
-  });
-
-  close.addEventListener("click", () => {
-    panel.classList.remove("ips-open");
-    code.value = "";
-    results.hidden = true;
-    message.textContent = "";
-  });
-
-  load.addEventListener("click", async () => {
-    message.textContent = "Loading analytics...";
-    results.hidden = true;
-
-    try {
-      const response = await fetch("/api/ips-analytics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: code.value })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.countries) {
-        throw new Error(data.error || "Could not load analytics.");
-      }
-
-      document.getElementById("ips-views").textContent = data.pageViews;
-      document.getElementById("ips-visits").textContent = data.visits;
-      document.getElementById("ips-period").textContent = data.period;
-
-      const list = document.getElementById("ips-countries");
-      list.replaceChildren();
-
-      data.countries.forEach(item => {
-        const li = document.createElement("li");
-        li.textContent = item.country + ": " + item.count;
-        list.appendChild(li);
-      });
-
-      results.hidden = false;
-      message.textContent = "Analytics loaded.";
-      code.value = "";
-    } catch (error) {
-      message.textContent = error.message;
-    }
-  });
-})();
-</script>
-
-
 </body>
-
 </html>
