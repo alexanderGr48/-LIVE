@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,6 +20,32 @@ body {
 }
 
 button { font-family: inherit; cursor: pointer; }
+
+body.dev-checking > *:not(#dev-checking-screen) {
+  visibility: hidden;
+}
+
+#dev-checking-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 300000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+  background: #000;
+  color: white;
+  text-align: center;
+}
+
+#dev-checking-screen[hidden] { display: none; }
+
+#dev-checking-message {
+  max-width: 520px;
+  font-size: 19px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
 
 #home {
   min-height: 100vh;
@@ -289,22 +316,22 @@ p {
   border-top: 1px solid #292929;
 }
 
-#ips-results[hidden] { display: none; }
+#ips-results[hidden],
+#dev-results[hidden] { display: none; }
 
-#ips-title {
+#ips-title, #dev-title {
   margin: 0 0 5px;
   font-size: 17px;
   letter-spacing: 1.8px;
 }
 
-#ips-subtitle {
+#ips-subtitle, #dev-subtitle {
   margin: 0 0 18px;
   color: #888;
   font-size: 12px;
   line-height: 1.5;
 }
 
-/* SUMMARY CARDS */
 .ips-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0,1fr));
@@ -337,7 +364,6 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* EXPANDABLE ANALYTICS SECTIONS */
 .ips-section {
   margin: 9px 0;
   background: #111;
@@ -369,13 +395,9 @@ p {
   font-weight: normal;
 }
 
-.ips-section[open] summary::after {
-  content: "−";
-}
+.ips-section[open] summary::after { content: "−"; }
 
-.ips-section summary:hover {
-  background: #191919;
-}
+.ips-section summary:hover { background: #191919; }
 
 .ips-section-content {
   padding: 0 15px 15px;
@@ -418,6 +440,136 @@ p {
   color: #777;
   font-size: 11px;
   text-align: center;
+}
+
+/* DEV DASHBOARD */
+#dev-results {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #292929;
+}
+
+.dev-field {
+  display: block;
+  margin: 16px 0 7px;
+  color: #aaa;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.dev-input, .dev-select, .dev-textarea {
+  width: 100%;
+  padding: 12px;
+  color: #fff;
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 7px;
+  font: 14px Arial, sans-serif;
+}
+
+.dev-textarea {
+  min-height: 90px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.dev-check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.dev-check-row input {
+  width: 17px;
+  height: 17px;
+  accent-color: white;
+}
+
+.dev-action {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  color: #000;
+  background: #fff;
+  border: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.dev-action:disabled {
+  opacity: .5;
+  cursor: wait;
+}
+
+.dev-subheading {
+  margin: 24px 0 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #292929;
+  color: #eee;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.dev-device, .dev-ban {
+  margin: 9px 0;
+  padding: 12px;
+  background: #111;
+  border: 1px solid #292929;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.dev-device-id {
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.dev-meta {
+  margin-top: 6px;
+  color: #999;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.dev-ban-message {
+  margin-top: 7px;
+  color: #ddd;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dev-unban {
+  margin-top: 10px;
+  padding: 8px 12px;
+  color: white;
+  background: #222;
+  border: 1px solid #777;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.dev-empty {
+  padding: 12px 0;
+  color: #888;
+  font-size: 12px;
+}
+
+#dev-status {
+  min-height: 18px;
+  margin-top: 10px;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 #tas-toast {
@@ -480,16 +632,18 @@ p {
 </style>
 </head>
 
-<body>
+<body class="dev-checking">
+
+<div id="dev-checking-screen">
+  <div id="dev-checking-message">Checking access...</div>
+</div>
 
 <main id="home">
   <button id="picsButton" onclick="openGallery()">PICS</button>
-
   <h1>TAS LIVE</h1>
   <div id="status" class="offline">● OFFLINE</div>
   <p id="message">TAS IS NOT LIVE RIGHT NOW.</p>
   <p id="lastEnded"></p>
-
   <a id="watchButton" href="https://www.tiktok.com/@tasosanastasios">
     VISIT TAS CHANNEL
   </a>
@@ -519,23 +673,15 @@ p {
     </div>
 
     <label id="tas-cp-label" for="tas-cp-code">CODE</label>
-
-    <input
-      id="tas-cp-code"
-      type="password"
-      inputmode="text"
-      autocomplete="off"
-      autocapitalize="off"
-      autocorrect="off"
-      spellcheck="false"
-      maxlength="128"
-      aria-describedby="tas-cp-status"
-    >
+    <input id="tas-cp-code" type="password" inputmode="text"
+      autocomplete="off" autocapitalize="off" autocorrect="off"
+      spellcheck="false" maxlength="128"
+      aria-describedby="tas-cp-status">
 
     <button id="tas-cp-submit" type="button">SUBMIT CODE</button>
-
     <p id="tas-cp-status" role="status" aria-live="polite"></p>
 
+    <!-- IPS -->
     <section id="ips-results" hidden>
       <h2 id="ips-title">TAS LIVE ANALYTICS</h2>
       <p id="ips-subtitle">Website activity overview</p>
@@ -545,7 +691,6 @@ p {
           <h3 class="ips-card-label">Page Views</h3>
           <p class="ips-card-value" id="ips-views">—</p>
         </div>
-
         <div class="ips-card">
           <h3 class="ips-card-label">Visits</h3>
           <p class="ips-card-value" id="ips-visits">—</p>
@@ -554,55 +699,73 @@ p {
 
       <details class="ips-section">
         <summary>COUNTRIES</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-countries"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-countries"></ul></div>
       </details>
-
       <details class="ips-section">
         <summary>DEVICES</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-devices"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-devices"></ul></div>
       </details>
-
       <details class="ips-section">
         <summary>BROWSERS</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-browsers"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-browsers"></ul></div>
       </details>
-
       <details class="ips-section">
         <summary>OPERATING SYSTEMS</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-systems"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-systems"></ul></div>
       </details>
-
       <details class="ips-section">
         <summary>MOST VISITED PAGES</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-pages"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-pages"></ul></div>
       </details>
-
       <details class="ips-section">
         <summary>REFERRING WEBSITES</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-referrers"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-referrers"></ul></div>
       </details>
-
       <details class="ips-section">
         <summary>DAILY ACTIVITY</summary>
-        <div class="ips-section-content">
-          <ul class="ips-list" id="ips-daily"></ul>
-        </div>
+        <div class="ips-section-content"><ul class="ips-list" id="ips-daily"></ul></div>
       </details>
-
       <p id="ips-period"></p>
     </section>
+
+    <!-- DEV -->
+    <section id="dev-results" hidden>
+      <h2 id="dev-title">DEVICE CONTROL</h2>
+      <p id="dev-subtitle">Manage browser access</p>
+
+      <label class="dev-field" for="dev-device-select">SELECT BROWSER</label>
+      <select class="dev-select" id="dev-device-select"></select>
+
+      <label class="dev-field" for="dev-ban-message">MESSAGE</label>
+      <textarea class="dev-textarea" id="dev-ban-message"
+        maxlength="500">Access to this website is currently unavailable.</textarea>
+
+      <label class="dev-field" for="dev-duration">DURATION</label>
+      <select class="dev-select" id="dev-duration">
+        <option value="3600">1 hour</option>
+        <option value="86400" selected>24 hours</option>
+        <option value="604800">7 days</option>
+        <option value="2592000">30 days</option>
+      </select>
+
+      <label class="dev-check-row">
+        <input type="checkbox" id="dev-permanent">
+        Permanent ban
+      </label>
+
+      <button class="dev-action" id="dev-ban-button" type="button">
+        APPLY BAN
+      </button>
+
+      <p id="dev-status" role="status" aria-live="polite"></p>
+
+      <h3 class="dev-subheading">REGISTERED BROWSERS</h3>
+      <div id="dev-device-list"></div>
+
+      <h3 class="dev-subheading">ACTIVE BANS</h3>
+      <div id="dev-ban-list"></div>
+    </section>
+
   </section>
 </div>
 
@@ -611,22 +774,100 @@ p {
 <script>
 "use strict";
 
-const liveLink =
-  "https://www.tiktok.com/@tasosanastasios/live";
-
-const channelLink =
-  "https://www.tiktok.com/@tasosanastasios";
-
+const liveLink = "https://www.tiktok.com/@tasosanastasios/live";
+const channelLink = "https://www.tiktok.com/@tasosanastasios";
 const youtubeDestination =
   "https://youtube.com/shorts/Yt_F2odTgPA?si=d0U5hcmywHO6cpaO";
-
 const photoFolder =
   "https://api.github.com/repos/alexanderGr48/-LIVE/contents/pics";
 
 const PICS_LOCK_API = "/api/pics-lock";
+const DEVICE_API = "/api/devices";
 const PICS_DEVICE_UNLOCK_KEY = "tas:pics:device-unlock:v1";
+const DEVICE_ID_KEY = "tas:device-id:v1";
 
 let banReady = false;
+let deviceAccessBlocked = false;
+
+/* DEVICE ID AND ACCESS CHECK */
+
+function createDeviceId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 3 | 8)).toString(16);
+  });
+}
+
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_KEY);
+
+    if (!id) {
+      id = createDeviceId();
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+
+    return id;
+  } catch {
+    return createDeviceId();
+  }
+}
+
+async function checkDeviceAccess() {
+  const screen = document.getElementById("dev-checking-screen");
+  const message = document.getElementById("dev-checking-message");
+
+  try {
+    const response = await fetch(DEVICE_API, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "accept": "application/json"
+      },
+      cache: "no-store",
+      body: JSON.stringify({
+        action: "register",
+        id: getDeviceId()
+      })
+    });
+
+    if (!response.ok) throw new Error("Access check unavailable");
+
+    const data = await response.json();
+
+    if (data.banned === true) {
+      deviceAccessBlocked = true;
+
+      document.getElementById("home").style.display = "none";
+      document.getElementById("gallery").style.display = "none";
+      document.getElementById("lockButton").style.display = "none";
+      document.getElementById("tas-cp-launcher").style.display = "none";
+
+      let text = data.message || "Access to this website is unavailable.";
+
+      if (data.permanent === true) {
+        text += "\n\nThis ban is permanent.";
+      } else if (data.expiresAt) {
+        const expiry = new Date(data.expiresAt);
+        if (!Number.isNaN(expiry.getTime())) {
+          text += "\n\nBan expires: " + expiry.toLocaleString();
+        }
+      }
+
+      message.textContent = text;
+      screen.hidden = false;
+      return false;
+    }
+  } catch {
+    /* If the service is unavailable, allow the normal site to load. */
+  }
+
+  document.body.classList.remove("dev-checking");
+  screen.hidden = true;
+  return true;
+}
 
 /* DEVICE ACCESS */
 
@@ -668,7 +909,6 @@ function showPicsToast(message) {
 
   toast.textContent = message;
   toast.classList.add("tas-show");
-
   clearTimeout(showPicsToast.timer);
 
   showPicsToast.timer = setTimeout(() => {
@@ -706,7 +946,6 @@ async function checkStatus() {
       message.textContent = "TAS IS NOT LIVE RIGHT NOW.";
       button.textContent = "VISIT TAS CHANNEL";
       button.href = channelLink;
-
       lastEnded.textContent = data.last_stream_ended
         ? "LAST STREAM ENDED: " +
           new Date(data.last_stream_ended).toLocaleString()
@@ -841,7 +1080,6 @@ async function openGallery() {
     message.textContent = grid.children.length
       ? ""
       : "No photos uploaded yet.";
-
   } catch {
     message.textContent = "Could not load photos.";
   }
@@ -863,12 +1101,19 @@ function closeGallery() {
   const statusText = document.getElementById("tas-cp-status");
   const dot = document.getElementById("tas-cp-dot");
   const ipsResults = document.getElementById("ips-results");
+  const devResults = document.getElementById("dev-results");
 
   const REQUEST_TIMEOUT_MS = 10000;
   let submitBusy = false;
+  let devSessionCode = null;
+  let devBusy = false;
 
   function setStatus(message) {
     statusText.textContent = message || "";
+  }
+
+  function setDevStatus(message) {
+    document.getElementById("dev-status").textContent = message || "";
   }
 
   function refreshPicsDeviceState() {
@@ -879,10 +1124,7 @@ function closeGallery() {
 
   async function fetchWithTimeout(url, options) {
     const controller = new AbortController();
-
-    const timeout = setTimeout(() => {
-      controller.abort();
-    }, REQUEST_TIMEOUT_MS);
+    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
       return await fetch(url, {
@@ -898,7 +1140,10 @@ function closeGallery() {
     overlay.hidden = false;
     codeInput.value = "";
     ipsResults.hidden = true;
+    devResults.hidden = true;
+    devSessionCode = null;
     setStatus("");
+    setDevStatus("");
     refreshPicsDeviceState();
     setTimeout(() => codeInput.focus(), 50);
   }
@@ -907,7 +1152,10 @@ function closeGallery() {
     overlay.hidden = true;
     codeInput.value = "";
     ipsResults.hidden = true;
+    devResults.hidden = true;
+    devSessionCode = null;
     setStatus("");
+    setDevStatus("");
   }
 
   function renderList(id, items) {
@@ -923,10 +1171,9 @@ function closeGallery() {
 
     items.forEach(item => {
       const li = document.createElement("li");
-
       const name = document.createElement("span");
       name.className = "ips-item-name";
-      name.textContent = String(item.name || "Unknown");
+      name.textContent = String(item.name || item.country || "Unknown");
 
       const count = document.createElement("span");
       count.className = "ips-item-count";
@@ -950,7 +1197,6 @@ function closeGallery() {
 
     items.forEach(item => {
       const li = document.createElement("li");
-
       const name = document.createElement("span");
       name.className = "ips-item-name";
       name.textContent = String(item.date || "Unknown date");
@@ -969,10 +1215,8 @@ function closeGallery() {
   function renderAnalytics(data) {
     document.getElementById("ips-views").textContent =
       String(data.pageViews ?? 0);
-
     document.getElementById("ips-visits").textContent =
       String(data.visits ?? 0);
-
     document.getElementById("ips-period").textContent =
       data.period || "";
 
@@ -985,6 +1229,260 @@ function closeGallery() {
     renderDaily(data.daily);
 
     ipsResults.hidden = false;
+  }
+
+  function formatDate(value) {
+    if (!value) return "Unknown";
+
+    let dateValue = value;
+    if (typeof value === "number" && value < 1000000000000) {
+      dateValue = value * 1000;
+    }
+
+    const date = new Date(dateValue);
+    return Number.isNaN(date.getTime())
+      ? "Unknown"
+      : date.toLocaleString();
+  }
+
+  function showEmpty(container, message) {
+    const p = document.createElement("p");
+    p.className = "dev-empty";
+    p.textContent = message;
+    container.appendChild(p);
+  }
+
+  function renderDevices(items) {
+    const list = document.getElementById("dev-device-list");
+    const select = document.getElementById("dev-device-select");
+
+    list.replaceChildren();
+    select.replaceChildren();
+
+    if (!Array.isArray(items) || items.length === 0) {
+      showEmpty(list, "No registered browsers yet.");
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No browsers available";
+      select.appendChild(option);
+      return;
+    }
+
+    items.forEach(device => {
+      const id = String(device.id || "");
+      if (!id) return;
+
+      const option = document.createElement("option");
+      option.value = id;
+      option.textContent =
+        id.slice(0, 12) + "… — " +
+        String(device.visits ?? 0) + " visits";
+      select.appendChild(option);
+
+      const card = document.createElement("div");
+      card.className = "dev-device";
+
+      const idText = document.createElement("div");
+      idText.className = "dev-device-id";
+      idText.textContent = id;
+
+      const meta = document.createElement("div");
+      meta.className = "dev-meta";
+      meta.textContent =
+        "Visits: " + String(device.visits ?? 0) +
+        " · First seen: " + formatDate(device.firstSeen) +
+        " · Last seen: " + formatDate(device.lastSeen);
+
+      card.append(idText, meta);
+      list.appendChild(card);
+    });
+
+    if (!select.options.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No browsers available";
+      select.appendChild(option);
+    }
+  }
+
+  function renderBans(items) {
+    const list = document.getElementById("dev-ban-list");
+    list.replaceChildren();
+
+    if (!Array.isArray(items) || items.length === 0) {
+      showEmpty(list, "No active bans.");
+      return;
+    }
+
+    items.forEach(ban => {
+      const id = String(ban.id || "");
+      if (!id) return;
+
+      const card = document.createElement("div");
+      card.className = "dev-ban";
+
+      const idText = document.createElement("div");
+      idText.className = "dev-device-id";
+      idText.textContent = id;
+
+      const message = document.createElement("div");
+      message.className = "dev-ban-message";
+      message.textContent = String(ban.message || "No message");
+
+      const meta = document.createElement("div");
+      meta.className = "dev-meta";
+      meta.textContent = ban.permanent === true
+        ? "Permanent ban"
+        : "Expires: " + formatDate(ban.expiresAt);
+
+      const unban = document.createElement("button");
+      unban.type = "button";
+      unban.className = "dev-unban";
+      unban.textContent = "UNBAN";
+      unban.addEventListener("click", () => unbanDevice(id));
+
+      card.append(idText, message, meta, unban);
+      list.appendChild(card);
+    });
+  }
+
+  async function callDeviceApi(payload) {
+    const response = await fetchWithTimeout(DEVICE_API, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "accept": "application/json"
+      },
+      cache: "no-store",
+      body: JSON.stringify(payload)
+    });
+
+    let data = {};
+    try {
+      data = await response.json();
+    } catch {
+      data = {};
+    }
+
+    return { response, data };
+  }
+
+  async function refreshDevDashboard() {
+    if (!devSessionCode) return;
+
+    setDevStatus("Loading...");
+
+    try {
+      const result = await callDeviceApi({
+        action: "list",
+        code: devSessionCode
+      });
+
+      if (!result.response.ok || result.data.ok === false) {
+        setDevStatus("Could not load the list. Please try again.");
+        return;
+      }
+
+      renderDevices(result.data.devices || []);
+      renderBans(result.data.bans || []);
+      setDevStatus("");
+      devResults.hidden = false;
+    } catch {
+      setDevStatus("Connection error. Please try again.");
+    }
+  }
+
+  async function unbanDevice(id) {
+    if (!devSessionCode || devBusy) return;
+
+    devBusy = true;
+    setDevStatus("Updating...");
+
+    try {
+      const result = await callDeviceApi({
+        action: "unban",
+        code: devSessionCode,
+        id: id
+      });
+
+      if (!result.response.ok || result.data.ok === false) {
+        setDevStatus("Could not complete the request.");
+      } else {
+        setDevStatus("Updated.");
+        await refreshDevDashboard();
+      }
+    } catch {
+      setDevStatus("Connection error. Please try again.");
+    } finally {
+      devBusy = false;
+    }
+  }
+
+  async function applyDeviceBan() {
+    if (!devSessionCode || devBusy) return;
+
+    const id = document.getElementById("dev-device-select").value;
+    const message = document.getElementById("dev-ban-message").value.trim();
+    const permanent = document.getElementById("dev-permanent").checked;
+    const durationSeconds =
+      Number(document.getElementById("dev-duration").value);
+
+    if (!id) {
+      setDevStatus("Select a browser first.");
+      return;
+    }
+
+    if (!message) {
+      setDevStatus("Enter a message first.");
+      return;
+    }
+
+    if (!permanent &&
+        (!Number.isFinite(durationSeconds) ||
+         durationSeconds < 60 ||
+         durationSeconds > 31536000)) {
+      setDevStatus("Choose a valid duration.");
+      return;
+    }
+
+    devBusy = true;
+    const button = document.getElementById("dev-ban-button");
+    button.disabled = true;
+    setDevStatus("Applying...");
+
+    try {
+      const result = await callDeviceApi({
+        action: "ban",
+        code: devSessionCode,
+        id: id,
+        message: message,
+        permanent: permanent,
+        durationSeconds: durationSeconds
+      });
+
+      if (!result.response.ok || result.data.ok === false) {
+        setDevStatus("Could not apply the ban.");
+      } else {
+        setDevStatus("Updated.");
+        await refreshDevDashboard();
+      }
+    } catch {
+      setDevStatus("Connection error. Please try again.");
+    } finally {
+      devBusy = false;
+      button.disabled = false;
+    }
+  }
+
+  async function verifyDevCode(code) {
+    const result = await callDeviceApi({
+      action: "verify",
+      code: code
+    });
+
+    return result.response.ok &&
+      result.data.ok === true &&
+      result.data.verified === true;
   }
 
   async function submitCode(rawCode) {
@@ -1002,6 +1500,8 @@ function closeGallery() {
     submitButton.disabled = true;
     submitButton.textContent = "CHECKING...";
     ipsResults.hidden = true;
+    devResults.hidden = true;
+    devSessionCode = null;
     setStatus("Checking...");
 
     try {
@@ -1029,7 +1529,6 @@ function closeGallery() {
           picsResponse.ok &&
           picsData.ok === true &&
           picsData.verified === true;
-
       } catch {
         picsVerified = false;
       }
@@ -1046,39 +1545,56 @@ function closeGallery() {
         return;
       }
 
-      /* CHECK ANALYTICS CODE */
-
-      const ipsResponse = await fetchWithTimeout("/api/ips-analytics", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "accept": "application/json"
-        },
-        cache: "no-store",
-        body: JSON.stringify({ code: code })
-      });
-
-      let ipsData = {};
+      /* CHECK IPS CODE */
 
       try {
-        ipsData = await ipsResponse.json();
+        const ipsResponse = await fetchWithTimeout("/api/ips-analytics", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json"
+          },
+          cache: "no-store",
+          body: JSON.stringify({ code: code })
+        });
+
+        let ipsData = {};
+        try {
+          ipsData = await ipsResponse.json();
+        } catch {
+          ipsData = {};
+        }
+
+        if (ipsResponse.ok && Array.isArray(ipsData.countries)) {
+          renderAnalytics(ipsData);
+          setStatus("");
+          codeInput.value = "";
+          return;
+        }
       } catch {
-        ipsData = {};
+        /* Continue to the next verification. */
       }
 
-      if (
-        ipsResponse.ok &&
-        Array.isArray(ipsData.countries)
-      ) {
-        renderAnalytics(ipsData);
-        setStatus("");
-        codeInput.value = "";
-      } else if (ipsResponse.status === 401) {
-        setStatus("Invalid Code. Try again.");
-        codeInput.select();
-      } else {
-        setStatus("Analytics could not load. Try again.");
+      /* CHECK DEV CODE */
+
+      try {
+        const verified = await verifyDevCode(code);
+
+        if (verified) {
+          devSessionCode = code;
+          ipsResults.hidden = true;
+          devResults.hidden = false;
+          codeInput.value = "";
+          setStatus("");
+          await refreshDevDashboard();
+          return;
+        }
+      } catch {
+        /* Show the same invalid-code message below. */
       }
+
+      setStatus("Invalid Code. Try again.");
+      codeInput.select();
 
     } catch {
       setStatus("Unable to verify. Try again.");
@@ -1097,9 +1613,7 @@ function closeGallery() {
   });
 
   codeInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      submitCode(codeInput.value);
-    }
+    if (event.key === "Enter") submitCode(codeInput.value);
   });
 
   overlay.addEventListener("click", event => {
@@ -1107,15 +1621,24 @@ function closeGallery() {
   });
 
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !overlay.hidden) {
-      closePanel();
-    }
+    if (event.key === "Escape" && !overlay.hidden) closePanel();
   });
 
   codeInput.addEventListener("input", () => {
     setStatus("");
     ipsResults.hidden = true;
+    devResults.hidden = true;
+    devSessionCode = null;
   });
+
+  document.getElementById("dev-ban-button")
+    .addEventListener("click", applyDeviceBan);
+
+  document.getElementById("dev-permanent")
+    .addEventListener("change", event => {
+      document.getElementById("dev-duration").disabled =
+        event.target.checked;
+    });
 
   window.TASControlCenter = {
     refresh: refreshPicsDeviceState,
@@ -1135,11 +1658,15 @@ function refreshPicsDeviceState() {
 
 window.addEventListener("pageshow", refreshPicsDeviceState);
 
-/* INITIALISE */
+/* INITIALISE AFTER DEVICE CHECK */
 
-checkStatus();
-checkBan();
-setInterval(checkStatus, 5000);
+checkDeviceAccess().then(allowed => {
+  if (!allowed || deviceAccessBlocked) return;
+
+  checkStatus();
+  checkBan();
+  setInterval(checkStatus, 5000);
+});
 </script>
 
 </body>
