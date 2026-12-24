@@ -442,7 +442,7 @@ p {
   text-align: center;
 }
 
-/* DEV DASHBOARD */
+/* DEVICE DASHBOARD */
 #dev-results {
   margin-top: 22px;
   padding-top: 18px;
@@ -737,9 +737,9 @@ p {
     <!-- DEV -->
     <section id="dev-results" hidden>
       <h2 id="dev-title">DEVICE CONTROL</h2>
-      <p id="dev-subtitle">Manage browser access</p>
+      <p id="dev-subtitle">Manage device access</p>
 
-      <label class="dev-field" for="dev-device-select">SELECT BROWSER</label>
+      <label class="dev-field" for="dev-device-select">SELECT DEVICE</label>
       <select class="dev-select" id="dev-device-select"></select>
 
       <label class="dev-field" for="dev-ban-message">MESSAGE</label>
@@ -777,7 +777,7 @@ p {
 
       <p id="dev-status" role="status" aria-live="polite"></p>
 
-      <h3 class="dev-subheading">REGISTERED BROWSERS</h3>
+      <h3 class="dev-subheading">REGISTERED DEVICES</h3>
       <div id="dev-device-list"></div>
 
       <h3 class="dev-subheading">ACTIVE BANS</h3>
@@ -1278,10 +1278,10 @@ function closeGallery() {
     select.replaceChildren();
 
     if (!Array.isArray(items) || items.length === 0) {
-      showEmpty(list, "No registered browsers yet.");
+      showEmpty(list, "No registered devices yet.");
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "No browsers available";
+      option.textContent = "No devices available";
       select.appendChild(option);
       return;
     }
@@ -1318,7 +1318,7 @@ function closeGallery() {
     if (!select.options.length) {
       const option = document.createElement("option");
       option.value = "";
-      option.textContent = "No browsers available";
+      option.textContent = "No devices available";
       select.appendChild(option);
     }
   }
@@ -1398,15 +1398,17 @@ function closeGallery() {
 
       if (!result.response.ok || result.data.ok === false) {
         setDevStatus("Could not load the list. Please try again.");
-        return;
+        return false;
       }
 
       renderDevices(result.data.devices || []);
       renderBans(result.data.bans || []);
       setDevStatus("");
       devResults.hidden = false;
+      return true;
     } catch {
       setDevStatus("Connection error. Please try again.");
+      return false;
     }
   }
 
@@ -1414,7 +1416,7 @@ function closeGallery() {
     if (!devSessionCode || devBusy) return;
 
     devBusy = true;
-    setDevStatus("Updating...");
+    setDevStatus("Unbanning...");
 
     try {
       const result = await callDeviceApi({
@@ -1424,10 +1426,10 @@ function closeGallery() {
       });
 
       if (!result.response.ok || result.data.ok === false) {
-        setDevStatus("Could not complete the request.");
+        setDevStatus("Could not unban device. Please try again.");
       } else {
-        setDevStatus("Updated.");
         await refreshDevDashboard();
+        setDevStatus("Device unbanned successfully.");
       }
     } catch {
       setDevStatus("Connection error. Please try again.");
@@ -1454,7 +1456,7 @@ function closeGallery() {
     const durationSeconds = amount * unit;
 
     if (!id) {
-      setDevStatus("Select a browser first.");
+      setDevStatus("Select a device first.");
       return;
     }
 
@@ -1480,7 +1482,7 @@ function closeGallery() {
     devBusy = true;
     const button = document.getElementById("dev-ban-button");
     button.disabled = true;
-    setDevStatus("Applying...");
+    setDevStatus("Applying ban...");
 
     try {
       const result = await callDeviceApi({
@@ -1493,10 +1495,10 @@ function closeGallery() {
       });
 
       if (!result.response.ok || result.data.ok === false) {
-        setDevStatus("Could not apply the ban.");
+        setDevStatus("Could not ban device. Please try again.");
       } else {
-        setDevStatus("Ban applied.");
         await refreshDevDashboard();
+        setDevStatus("Device banned successfully.");
       }
     } catch {
       setDevStatus("Connection error. Please try again.");
