@@ -74,7 +74,7 @@ p {
   border-radius: 12px;
 }
 
-/* EXISTING VISITOR LOCK BUTTON */
+/* VISITOR LOCK */
 #lockButton {
   position: fixed;
   right: 18px;
@@ -195,7 +195,7 @@ p {
 
 #tas-cp-panel {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   max-height: 90vh;
   max-height: 90dvh;
   overflow-y: auto;
@@ -286,6 +286,13 @@ p {
 
 #ips-results[hidden] { display: none; }
 
+.ips-heading {
+  margin: 20px 0 10px;
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+}
+
 .ips-stat {
   background: #111;
   border: 1px solid #444;
@@ -309,16 +316,19 @@ p {
   font-weight: bold;
 }
 
-#ips-countries {
+.ips-list {
+  margin: 0;
   padding-left: 20px;
   color: white;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
 
 #ips-period {
   color: #aaa;
   font-size: 11px;
+  text-align: center;
 }
 
 #tas-toast {
@@ -400,10 +410,8 @@ p {
   <p id="galleryMessage">Loading photos...</p>
 </section>
 
-<!-- EXISTING VISITOR-BAN BUTTON -->
 <button id="lockButton" onclick="lockVisitor()" disabled>LOCK</button>
 
-<!-- CONTROL CENTER -->
 <button id="tas-cp-launcher" type="button"
   aria-haspopup="dialog" aria-controls="tas-cp-overlay">
   <span id="tas-cp-dot" aria-hidden="true"></span>
@@ -438,6 +446,8 @@ p {
     <p id="tas-cp-status" role="status" aria-live="polite"></p>
 
     <section id="ips-results" hidden>
+      <h2 class="ips-heading">TAS LIVE ANALYTICS</h2>
+
       <div class="ips-stat">
         <h3>Page views</h3>
         <p id="ips-views">—</p>
@@ -448,14 +458,43 @@ p {
         <p id="ips-visits">—</p>
       </div>
 
+      <h3 class="ips-heading">COUNTRIES</h3>
       <div class="ips-stat">
-        <h3>Visits by country</h3>
-        <ul id="ips-countries"></ul>
+        <ul class="ips-list" id="ips-countries"></ul>
+      </div>
+
+      <h3 class="ips-heading">DEVICES</h3>
+      <div class="ips-stat">
+        <ul class="ips-list" id="ips-devices"></ul>
+      </div>
+
+      <h3 class="ips-heading">BROWSERS</h3>
+      <div class="ips-stat">
+        <ul class="ips-list" id="ips-browsers"></ul>
+      </div>
+
+      <h3 class="ips-heading">OPERATING SYSTEMS</h3>
+      <div class="ips-stat">
+        <ul class="ips-list" id="ips-systems"></ul>
+      </div>
+
+      <h3 class="ips-heading">MOST VISITED PAGES</h3>
+      <div class="ips-stat">
+        <ul class="ips-list" id="ips-pages"></ul>
+      </div>
+
+      <h3 class="ips-heading">REFERRING WEBSITES</h3>
+      <div class="ips-stat">
+        <ul class="ips-list" id="ips-referrers"></ul>
+      </div>
+
+      <h3 class="ips-heading">DAILY ACTIVITY</h3>
+      <div class="ips-stat">
+        <ul class="ips-list" id="ips-daily"></ul>
       </div>
 
       <p id="ips-period"></p>
     </section>
-
   </section>
 </div>
 
@@ -481,7 +520,7 @@ const PICS_DEVICE_UNLOCK_KEY = "tas:pics:device-unlock:v1";
 
 let banReady = false;
 
-/* DEVICE-SPECIFIC ONE-USE ACCESS */
+/* DEVICE ACCESS */
 
 function isPicsDeviceUnlocked() {
   try {
@@ -575,7 +614,7 @@ async function checkStatus() {
   }
 }
 
-/* EXISTING VISITOR BAN SYSTEM — PRESERVED */
+/* EXISTING VISITOR BAN SYSTEM — UNCHANGED */
 
 async function checkBan() {
   const lockButton = document.getElementById("lockButton");
@@ -622,7 +661,7 @@ async function lockVisitor() {
   }
 }
 
-/* PICS GALLERY — ONE OPENING PER DEVICE UNLOCK */
+/* PICS GALLERY */
 
 let allowGalleryOpen = false;
 let galleryCheckInProgress = false;
@@ -718,20 +757,16 @@ function closeGallery() {
   const ipsResults = document.getElementById("ips-results");
 
   const REQUEST_TIMEOUT_MS = 10000;
-
   let submitBusy = false;
 
   function setStatus(message) {
     statusText.textContent = message || "";
   }
 
-  function renderDeviceState(unlocked) {
+  function refreshPicsDeviceState() {
+    const unlocked = isPicsDeviceUnlocked();
     dot.classList.toggle("is-locked", !unlocked);
     dot.classList.toggle("is-unlocked", unlocked);
-  }
-
-  function refreshPicsDeviceState() {
-    renderDeviceState(isPicsDeviceUnlocked());
   }
 
   async function fetchWithTimeout(url, options) {
@@ -757,7 +792,6 @@ function closeGallery() {
     ipsResults.hidden = true;
     setStatus("");
     refreshPicsDeviceState();
-
     setTimeout(() => codeInput.focus(), 50);
   }
 
@@ -766,6 +800,51 @@ function closeGallery() {
     codeInput.value = "";
     ipsResults.hidden = true;
     setStatus("");
+  }
+
+  function renderList(id, items) {
+    const list = document.getElementById(id);
+    list.replaceChildren();
+
+    if (!Array.isArray(items) || items.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No data available";
+      list.appendChild(li);
+      return;
+    }
+
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent =
+        String(item.name || "Unknown") +
+        " — " +
+        String(item.count ?? 0);
+      list.appendChild(li);
+    });
+  }
+
+  function renderDaily(items) {
+    const list = document.getElementById("ips-daily");
+    list.replaceChildren();
+
+    if (!Array.isArray(items) || items.length === 0) {
+      const li = document.createElement("li");
+      li.textContent = "No daily data available";
+      list.appendChild(li);
+      return;
+    }
+
+    items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent =
+        String(item.date) +
+        " — " +
+        String(item.pageViews) +
+        " page views, " +
+        String(item.visits) +
+        " visits";
+      list.appendChild(li);
+    });
   }
 
   function renderAnalytics(data) {
@@ -778,19 +857,13 @@ function closeGallery() {
     document.getElementById("ips-period").textContent =
       data.period || "";
 
-    const list = document.getElementById("ips-countries");
-    list.replaceChildren();
-
-    data.countries.forEach(item => {
-      const li = document.createElement("li");
-
-      li.textContent =
-        String(item.country || "Unknown") +
-        ": " +
-        String(item.count ?? 0);
-
-      list.appendChild(li);
-    });
+    renderList("ips-countries", data.countries);
+    renderList("ips-devices", data.devices);
+    renderList("ips-browsers", data.browsers);
+    renderList("ips-systems", data.operatingSystems);
+    renderList("ips-pages", data.pages);
+    renderList("ips-referrers", data.referrers);
+    renderDaily(data.daily);
 
     ipsResults.hidden = false;
   }
@@ -813,7 +886,7 @@ function closeGallery() {
     setStatus("Checking...");
 
     try {
-      /* CHECK THE FIRST SERVER */
+      /* CHECK PICS CODE */
 
       let picsVerified = false;
 
@@ -854,7 +927,7 @@ function closeGallery() {
         return;
       }
 
-      /* CHECK THE SECOND SERVER */
+      /* CHECK ANALYTICS CODE */
 
       const ipsResponse = await fetchWithTimeout("/api/ips-analytics", {
         method: "POST",
@@ -876,7 +949,6 @@ function closeGallery() {
 
       if (
         ipsResponse.ok &&
-        ipsData.ok !== false &&
         Array.isArray(ipsData.countries)
       ) {
         renderAnalytics(ipsData);
@@ -946,7 +1018,6 @@ window.addEventListener("pageshow", refreshPicsDeviceState);
 
 checkStatus();
 checkBan();
-
 setInterval(checkStatus, 5000);
 </script>
 
