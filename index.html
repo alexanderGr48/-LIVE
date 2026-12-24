@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,6 +44,7 @@ body.dev-checking > *:not(#dev-checking-screen) {
   font-size: 19px;
   line-height: 1.6;
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 #home {
@@ -474,6 +474,12 @@ p {
   line-height: 1.5;
 }
 
+.dev-duration-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .dev-check-row {
   display: flex;
   align-items: center;
@@ -740,13 +746,25 @@ p {
       <textarea class="dev-textarea" id="dev-ban-message"
         maxlength="500">Access to this website is currently unavailable.</textarea>
 
-      <label class="dev-field" for="dev-duration">DURATION</label>
-      <select class="dev-select" id="dev-duration">
-        <option value="3600">1 hour</option>
-        <option value="86400" selected>24 hours</option>
-        <option value="604800">7 days</option>
-        <option value="2592000">30 days</option>
-      </select>
+      <label class="dev-field" for="dev-duration-amount">DURATION</label>
+      <div class="dev-duration-row">
+        <input
+          class="dev-input"
+          id="dev-duration-amount"
+          type="number"
+          min="1"
+          step="1"
+          value="24"
+          placeholder="Enter amount"
+        >
+
+        <select class="dev-select" id="dev-duration-unit">
+          <option value="1">Seconds</option>
+          <option value="60">Minutes</option>
+          <option value="3600" selected>Hours</option>
+          <option value="86400">Days</option>
+        </select>
+      </div>
 
       <label class="dev-check-row">
         <input type="checkbox" id="dev-permanent">
@@ -1424,8 +1442,16 @@ function closeGallery() {
     const id = document.getElementById("dev-device-select").value;
     const message = document.getElementById("dev-ban-message").value.trim();
     const permanent = document.getElementById("dev-permanent").checked;
-    const durationSeconds =
-      Number(document.getElementById("dev-duration").value);
+
+    const amount = Number(
+      document.getElementById("dev-duration-amount").value
+    );
+
+    const unit = Number(
+      document.getElementById("dev-duration-unit").value
+    );
+
+    const durationSeconds = amount * unit;
 
     if (!id) {
       setDevStatus("Select a browser first.");
@@ -1437,11 +1463,17 @@ function closeGallery() {
       return;
     }
 
-    if (!permanent &&
-        (!Number.isFinite(durationSeconds) ||
-         durationSeconds < 60 ||
-         durationSeconds > 31536000)) {
-      setDevStatus("Choose a valid duration.");
+    if (
+      !permanent &&
+      (
+        !Number.isSafeInteger(amount) ||
+        amount < 1 ||
+        !Number.isSafeInteger(durationSeconds) ||
+        durationSeconds < 60 ||
+        durationSeconds > 31536000
+      )
+    ) {
+      setDevStatus("Duration must be between 60 seconds and 365 days.");
       return;
     }
 
@@ -1457,13 +1489,13 @@ function closeGallery() {
         id: id,
         message: message,
         permanent: permanent,
-        durationSeconds: durationSeconds
+        durationSeconds: permanent ? 0 : durationSeconds
       });
 
       if (!result.response.ok || result.data.ok === false) {
         setDevStatus("Could not apply the ban.");
       } else {
-        setDevStatus("Updated.");
+        setDevStatus("Ban applied.");
         await refreshDevDashboard();
       }
     } catch {
@@ -1636,7 +1668,10 @@ function closeGallery() {
 
   document.getElementById("dev-permanent")
     .addEventListener("change", event => {
-      document.getElementById("dev-duration").disabled =
+      document.getElementById("dev-duration-amount").disabled =
+        event.target.checked;
+
+      document.getElementById("dev-duration-unit").disabled =
         event.target.checked;
     });
 
