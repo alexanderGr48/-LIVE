@@ -1,4 +1,4 @@
-
+// TAS analytics endpoint
 export async function onRequestPost({ request, env }) {
   const headers = {
     "Content-Type": "application/json",
