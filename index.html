@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#000000">
 <title>TAS LIVE</title>
 
@@ -144,7 +144,7 @@ p {
   pointer-events: none;
 }
 
-/* CONTROL CENTER */
+/* CONTROL CENTER LAUNCHER */
 #tas-cp-launcher {
   position: fixed;
   left: 16px;
@@ -157,7 +157,7 @@ p {
   color: #fff;
   background: #000;
   border: 1px solid #fff;
-  border-radius: 4px;
+  border-radius: 6px;
   font: 700 11px/1 Arial, sans-serif;
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -178,6 +178,7 @@ p {
 #tas-cp-dot.is-locked { background: #ff3030; }
 #tas-cp-dot.is-unlocked { background: #20e879; }
 
+/* CONTROL CENTER OVERLAY */
 #tas-cp-overlay {
   position: fixed;
   inset: 0;
@@ -185,25 +186,25 @@ p {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  background: rgba(0,0,0,.86);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  padding: 14px;
+  background: rgba(0,0,0,.88);
+  backdrop-filter: blur(6px);
 }
 
 #tas-cp-overlay[hidden] { display: none; }
 
+/* CONTROL CENTER PANEL */
 #tas-cp-panel {
   width: 100%;
-  max-width: 440px;
-  max-height: 90vh;
-  max-height: 90dvh;
+  max-width: 560px;
+  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
   padding: 22px;
   color: #fff;
-  background: #050505;
-  border: 1px solid #fff;
-  border-radius: 8px;
+  background: #090909;
+  border: 1px solid #333;
+  border-radius: 14px;
   text-align: left;
   font-family: Arial, sans-serif;
   box-shadow: 0 20px 60px rgba(0,0,0,.7);
@@ -214,55 +215,58 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #292929;
 }
 
 #tas-cp-title {
   margin: 0;
-  font-size: 19px;
+  font-size: 18px;
   letter-spacing: 2px;
 }
 
 #tas-cp-close {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   color: #fff;
-  background: transparent;
-  border: 1px solid #666;
-  border-radius: 5px;
+  background: #151515;
+  border: 1px solid #444;
+  border-radius: 8px;
   font-size: 22px;
 }
 
 #tas-cp-label {
   display: block;
-  margin: 20px 0 7px;
-  color: #ccc;
-  font-size: 12px;
+  margin: 20px 0 8px;
+  color: #aaa;
+  font-size: 11px;
+  letter-spacing: 1.5px;
 }
 
 #tas-cp-code {
   width: 100%;
-  padding: 13px;
+  padding: 14px;
   color: #fff;
   background: #111;
-  border: 1px solid #777;
-  border-radius: 5px;
+  border: 1px solid #444;
+  border-radius: 8px;
   outline: none;
-  font-size: 18px;
+  font-size: 17px;
   letter-spacing: 3px;
 }
 
-#tas-cp-code:focus { border-color: #fff; }
+#tas-cp-code:focus { border-color: #aaa; }
 
 #tas-cp-submit {
   width: 100%;
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: 10px;
+  padding: 14px;
   color: #000;
   background: #fff;
   border: 0;
-  border-radius: 5px;
-  font: 700 13px Arial, sans-serif;
-  letter-spacing: 1px;
+  border-radius: 8px;
+  font: 700 12px Arial, sans-serif;
+  letter-spacing: 1.5px;
 }
 
 #tas-cp-submit:disabled {
@@ -273,88 +277,145 @@ p {
 #tas-cp-status {
   min-height: 18px;
   margin: 10px 0 0;
-  color: #fff;
+  color: #ff7777;
   font-size: 12px;
   line-height: 1.4;
 }
 
+/* ANALYTICS DASHBOARD */
 #ips-results {
-  margin-top: 20px;
-  border-top: 1px solid #444;
-  padding-top: 14px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #292929;
 }
 
 #ips-results[hidden] { display: none; }
 
-.ips-heading {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 13px;
-  margin: 20px 0 10px;
-  color: #fff;
-  background: #111;
-  border: 1px solid #555;
-  border-radius: 6px;
-  cursor: pointer;
-  text-align: left;
-  font-size: 13px;
-  letter-spacing: 1.5px;
+#ips-title {
+  margin: 0 0 5px;
+  font-size: 17px;
+  letter-spacing: 1.8px;
 }
 
-.ips-heading::after {
-  content: "+";
-  font-size: 20px;
-}
-
-.ips-heading[aria-expanded="true"]::after {
-  content: "−";
-}
-
-.ips-heading:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 3px;
-}
-
-.ips-stat {
-  background: #111;
-  border: 1px solid #444;
-  border-radius: 6px;
-  padding: 13px;
-  margin: 10px 0;
-}
-
-.ips-stat.ips-collapsed {
-  display: none;
-}
-
-.ips-stat h3 {
-  margin: 0 0 8px;
-  color: #aaa;
+#ips-subtitle {
+  margin: 0 0 18px;
+  color: #888;
   font-size: 12px;
+  line-height: 1.5;
+}
+
+/* SUMMARY CARDS */
+.ips-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ips-card {
+  min-width: 0;
+  padding: 16px;
+  background: #121212;
+  border: 1px solid #292929;
+  border-radius: 10px;
+}
+
+.ips-card-label {
+  margin: 0 0 10px;
+  color: #999;
+  font-size: 11px;
+  font-weight: bold;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 
-.ips-stat p {
+.ips-card-value {
   margin: 0;
-  color: white;
-  font-size: 25px;
+  color: #fff;
+  font-size: clamp(25px, 6vw, 34px);
   font-weight: bold;
-}
-
-.ips-list {
-  margin: 0;
-  padding-left: 20px;
-  color: white;
-  font-size: 13px;
-  line-height: 1.9;
   overflow-wrap: anywhere;
 }
 
-#ips-period {
+/* EXPANDABLE ANALYTICS SECTIONS */
+.ips-section {
+  margin: 9px 0;
+  background: #111;
+  border: 1px solid #292929;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.ips-section summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  color: #eee;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1.1px;
+}
+
+.ips-section summary::-webkit-details-marker { display: none; }
+
+.ips-section summary::after {
+  content: "+";
   color: #aaa;
+  font-size: 20px;
+  font-weight: normal;
+}
+
+.ips-section[open] summary::after {
+  content: "−";
+}
+
+.ips-section summary:hover {
+  background: #191919;
+}
+
+.ips-section-content {
+  padding: 0 15px 15px;
+  border-top: 1px solid #292929;
+}
+
+.ips-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #ddd;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.ips-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid #242424;
+  overflow-wrap: anywhere;
+}
+
+.ips-list li:last-child { border-bottom: 0; }
+
+.ips-item-name {
+  color: #ddd;
+  overflow-wrap: anywhere;
+}
+
+.ips-item-count {
+  flex: 0 0 auto;
+  color: #fff;
+  font-weight: bold;
+}
+
+#ips-period {
+  margin: 16px 0 0;
+  color: #777;
   font-size: 11px;
   text-align: center;
 }
@@ -406,6 +467,8 @@ p {
     bottom: 12px;
     padding: 10px 12px;
   }
+
+  #tas-cp-panel { padding: 17px; }
 }
 
 @media(max-width:600px) and (orientation:portrait) {
@@ -474,52 +537,69 @@ p {
     <p id="tas-cp-status" role="status" aria-live="polite"></p>
 
     <section id="ips-results" hidden>
-      <h2 class="ips-heading">TAS LIVE ANALYTICS</h2>
+      <h2 id="ips-title">TAS LIVE ANALYTICS</h2>
+      <p id="ips-subtitle">Website activity overview</p>
 
-      <div class="ips-stat">
-        <h3>Page views</h3>
-        <p id="ips-views">—</p>
+      <div class="ips-summary">
+        <div class="ips-card">
+          <h3 class="ips-card-label">Page Views</h3>
+          <p class="ips-card-value" id="ips-views">—</p>
+        </div>
+
+        <div class="ips-card">
+          <h3 class="ips-card-label">Visits</h3>
+          <p class="ips-card-value" id="ips-visits">—</p>
+        </div>
       </div>
 
-      <div class="ips-stat">
-        <h3>Visits</h3>
-        <p id="ips-visits">—</p>
-      </div>
+      <details class="ips-section">
+        <summary>COUNTRIES</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-countries"></ul>
+        </div>
+      </details>
 
-      <button class="ips-heading" type="button">COUNTRIES</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-countries"></ul>
-      </div>
+      <details class="ips-section">
+        <summary>DEVICES</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-devices"></ul>
+        </div>
+      </details>
 
-      <button class="ips-heading" type="button">DEVICES</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-devices"></ul>
-      </div>
+      <details class="ips-section">
+        <summary>BROWSERS</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-browsers"></ul>
+        </div>
+      </details>
 
-      <button class="ips-heading" type="button">BROWSERS</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-browsers"></ul>
-      </div>
+      <details class="ips-section">
+        <summary>OPERATING SYSTEMS</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-systems"></ul>
+        </div>
+      </details>
 
-      <button class="ips-heading" type="button">OPERATING SYSTEMS</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-systems"></ul>
-      </div>
+      <details class="ips-section">
+        <summary>MOST VISITED PAGES</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-pages"></ul>
+        </div>
+      </details>
 
-      <button class="ips-heading" type="button">MOST VISITED PAGES</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-pages"></ul>
-      </div>
+      <details class="ips-section">
+        <summary>REFERRING WEBSITES</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-referrers"></ul>
+        </div>
+      </details>
 
-      <button class="ips-heading" type="button">REFERRING WEBSITES</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-referrers"></ul>
-      </div>
-
-      <button class="ips-heading" type="button">DAILY ACTIVITY</button>
-      <div class="ips-stat">
-        <ul class="ips-list" id="ips-daily"></ul>
-      </div>
+      <details class="ips-section">
+        <summary>DAILY ACTIVITY</summary>
+        <div class="ips-section-content">
+          <ul class="ips-list" id="ips-daily"></ul>
+        </div>
+      </details>
 
       <p id="ips-period"></p>
     </section>
@@ -642,7 +722,7 @@ async function checkStatus() {
   }
 }
 
-/* EXISTING VISITOR BAN SYSTEM */
+/* EXISTING VISITOR BAN SYSTEM — UNCHANGED */
 
 async function checkBan() {
   const lockButton = document.getElementById("lockButton");
@@ -843,10 +923,16 @@ function closeGallery() {
 
     items.forEach(item => {
       const li = document.createElement("li");
-      li.textContent =
-        String(item.name || "Unknown") +
-        " — " +
-        String(item.count ?? 0);
+
+      const name = document.createElement("span");
+      name.className = "ips-item-name";
+      name.textContent = String(item.name || "Unknown");
+
+      const count = document.createElement("span");
+      count.className = "ips-item-count";
+      count.textContent = String(item.count ?? 0);
+
+      li.append(name, count);
       list.appendChild(li);
     });
   }
@@ -864,39 +950,19 @@ function closeGallery() {
 
     items.forEach(item => {
       const li = document.createElement("li");
-      li.textContent =
-        String(item.date) +
-        " — " +
-        String(item.pageViews) +
-        " page views, " +
-        String(item.visits) +
-        " visits";
+
+      const name = document.createElement("span");
+      name.className = "ips-item-name";
+      name.textContent = String(item.date || "Unknown date");
+
+      const count = document.createElement("span");
+      count.className = "ips-item-count";
+      count.textContent =
+        String(item.pageViews ?? 0) + " views · " +
+        String(item.visits ?? 0) + " visits";
+
+      li.append(name, count);
       list.appendChild(li);
-    });
-  }
-
-  function setupExpandableSections() {
-    document.querySelectorAll(
-      "#ips-results button.ips-heading"
-    ).forEach(button => {
-      const details = button.nextElementSibling;
-
-      if (!details || !details.classList.contains("ips-stat")) {
-        return;
-      }
-
-      if (button.dataset.ready === "true") return;
-      button.dataset.ready = "true";
-
-      button.setAttribute("aria-expanded", "true");
-
-      button.addEventListener("click", () => {
-        const expanded =
-          button.getAttribute("aria-expanded") === "true";
-
-        button.setAttribute("aria-expanded", String(!expanded));
-        details.classList.toggle("ips-collapsed", expanded);
-      });
     });
   }
 
@@ -917,8 +983,6 @@ function closeGallery() {
     renderList("ips-pages", data.pages);
     renderList("ips-referrers", data.referrers);
     renderDaily(data.daily);
-
-    setupExpandableSections();
 
     ipsResults.hidden = false;
   }
@@ -1009,9 +1073,11 @@ function closeGallery() {
         renderAnalytics(ipsData);
         setStatus("");
         codeInput.value = "";
-      } else {
-        setStatus("Code not accepted.");
+      } else if (ipsResponse.status === 401) {
+        setStatus("Invalid Code. Try again.");
         codeInput.select();
+      } else {
+        setStatus("Analytics could not load. Try again.");
       }
 
     } catch {
