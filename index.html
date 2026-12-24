@@ -287,10 +287,34 @@ p {
 #ips-results[hidden] { display: none; }
 
 .ips-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px;
   margin: 20px 0 10px;
   color: #fff;
-  font-size: 14px;
+  background: #111;
+  border: 1px solid #555;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
   letter-spacing: 1.5px;
+}
+
+.ips-heading::after {
+  content: "+";
+  font-size: 20px;
+}
+
+.ips-heading[aria-expanded="true"]::after {
+  content: "−";
+}
+
+.ips-heading:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
 
 .ips-stat {
@@ -299,6 +323,10 @@ p {
   border-radius: 6px;
   padding: 13px;
   margin: 10px 0;
+}
+
+.ips-stat.ips-collapsed {
+  display: none;
 }
 
 .ips-stat h3 {
@@ -458,37 +486,37 @@ p {
         <p id="ips-visits">—</p>
       </div>
 
-      <h3 class="ips-heading">COUNTRIES</h3>
+      <button class="ips-heading" type="button">COUNTRIES</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-countries"></ul>
       </div>
 
-      <h3 class="ips-heading">DEVICES</h3>
+      <button class="ips-heading" type="button">DEVICES</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-devices"></ul>
       </div>
 
-      <h3 class="ips-heading">BROWSERS</h3>
+      <button class="ips-heading" type="button">BROWSERS</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-browsers"></ul>
       </div>
 
-      <h3 class="ips-heading">OPERATING SYSTEMS</h3>
+      <button class="ips-heading" type="button">OPERATING SYSTEMS</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-systems"></ul>
       </div>
 
-      <h3 class="ips-heading">MOST VISITED PAGES</h3>
+      <button class="ips-heading" type="button">MOST VISITED PAGES</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-pages"></ul>
       </div>
 
-      <h3 class="ips-heading">REFERRING WEBSITES</h3>
+      <button class="ips-heading" type="button">REFERRING WEBSITES</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-referrers"></ul>
       </div>
 
-      <h3 class="ips-heading">DAILY ACTIVITY</h3>
+      <button class="ips-heading" type="button">DAILY ACTIVITY</button>
       <div class="ips-stat">
         <ul class="ips-list" id="ips-daily"></ul>
       </div>
@@ -614,7 +642,7 @@ async function checkStatus() {
   }
 }
 
-/* EXISTING VISITOR BAN SYSTEM — UNCHANGED */
+/* EXISTING VISITOR BAN SYSTEM */
 
 async function checkBan() {
   const lockButton = document.getElementById("lockButton");
@@ -847,6 +875,31 @@ function closeGallery() {
     });
   }
 
+  function setupExpandableSections() {
+    document.querySelectorAll(
+      "#ips-results button.ips-heading"
+    ).forEach(button => {
+      const details = button.nextElementSibling;
+
+      if (!details || !details.classList.contains("ips-stat")) {
+        return;
+      }
+
+      if (button.dataset.ready === "true") return;
+      button.dataset.ready = "true";
+
+      button.setAttribute("aria-expanded", "true");
+
+      button.addEventListener("click", () => {
+        const expanded =
+          button.getAttribute("aria-expanded") === "true";
+
+        button.setAttribute("aria-expanded", String(!expanded));
+        details.classList.toggle("ips-collapsed", expanded);
+      });
+    });
+  }
+
   function renderAnalytics(data) {
     document.getElementById("ips-views").textContent =
       String(data.pageViews ?? 0);
@@ -864,6 +917,8 @@ function closeGallery() {
     renderList("ips-pages", data.pages);
     renderList("ips-referrers", data.referrers);
     renderDaily(data.daily);
+
+    setupExpandableSections();
 
     ipsResults.hidden = false;
   }
